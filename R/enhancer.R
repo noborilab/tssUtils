@@ -261,11 +261,16 @@ bidirectionalNarrow <- function(bdGR, TSS, exprFilt, tssMaxPos, quant) {
   tss1 <- TSS
   tss1$thickPos <- round(medMaxPos)
   ok <- !is.na(tss1$thickPos)
-  tss1 <- tss1[ok & exprFilt[ok]]
+  # exprFilt is aligned with TSS, so it is indexed by the same logical vector as
+  # tss1 rather than by the already-subsetted one. Indexing it with `ok` yields a
+  # shorter vector that then recycles, which silently mis-assigns the expression
+  # filter whenever any TSS lacks a peak position.
+  keep <- ok & exprFilt
+  tss1 <- tss1[keep]
   if (!length(tss1)) return(bdGR[0])
   start(tss1) <- end(tss1) <- tss1$thickPos
 
-  quantOK <- quant[ok & exprFilt[ok], , drop = FALSE]
+  quantOK <- quant[keep, , drop = FALSE]
   tss1$MedianCPM <- matrixStats::rowMedians(as.matrix(quantOK), na.rm = TRUE)
 
   bdOvs <- findOverlaps(bdGR, tss1, ignore.strand = TRUE)
