@@ -16,7 +16,8 @@ canonical feature identifier.}
 feature (e.g. \code{"transposable_element"}).}
 }
 \value{
-A list with the same shape as \code{\link[=prepTxData]{prepTxData()}}, with \code{featAnn = NULL}.
+A list with the same shape as \code{\link[=prepTxData]{prepTxData()}}, with \code{featAnn = NULL};
+the four \code{GRanges} share the same order and names.
 }
 \description{
 The generic counterpart to \code{\link[=prepTxData]{prepTxData()}}, meant for features that do not

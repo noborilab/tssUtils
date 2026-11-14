@@ -15,7 +15,9 @@
 #'
 #' @return A named list with elements `feat`, `featTSS`, `featRC`, `featRCTSS`,
 #'   `featAnn` (a `data.frame` indexed by transcript ID), `nameCol`, `typeCol`,
-#'   and `defaultType` (`NA_character_`).
+#'   and `defaultType` (`NA_character_`). The four `GRanges` share the same
+#'   order and names, so they can be subset together; [subsetTxData()] does
+#'   this by name.
 #'
 #' @author Benjamin Jean-Marie Tremblay, \email{benjamin.tremblay@tsl.ac.uk}
 #' @export
@@ -28,7 +30,9 @@ prepTxData <- function(TxDb, seqnames = NULL, geneNameCol = "tx_name",
     seqlevels(Tx) <- as.character(seqnames)
   }
   TxTSS <- promoters(Tx, upstream = 0, downstream = 1)
-  TxRC <- swapStrand(Tx)
+  # invertStrand() keeps the order of Tx (swapStrand() sorts), so all four
+  # GRanges stay aligned
+  TxRC <- invertStrand(Tx)
   TxRCTSS <- promoters(TxRC, upstream = 0, downstream = 1)
 
   TxAnn <- suppressMessages(AnnotationDbi::select(TxDb,
@@ -52,6 +56,51 @@ prepTxData <- function(TxDb, seqnames = NULL, geneNameCol = "tx_name",
   )
 }
 
+#' Subset reference data from [prepTxData()] or [prepFeatureData()].
+#'
+#' Keeps the same features in `feat`, `featTSS`, `featRC` and `featRCTSS`
+#' (and the matching rows of `featAnn`), matching each element by its own
+#' names rather than by position. Use this instead of indexing the four
+#' `GRanges` with one logical vector, which goes wrong whenever they are not
+#' in the same order (as with reference data built by tssUtils < 0.2.1).
+#'
+#' @param featData A list as returned by [prepTxData()] or [prepFeatureData()].
+#' @param keep Either a character vector of feature names to keep, or a
+#'   logical vector along `featData$feat` (it is turned into the names of the
+#'   kept features before anything is subset).
+#'
+#' @return `featData` with the four `GRanges` (and `featAnn`, when present)
+#'   restricted to the kept features, in their original order.
+#'
+#' @examples
+#' Tx <- GenomicRanges::GRanges("1", IRanges::IRanges(c(100, 500), width = 50),
+#'   strand = c("+", "-"), name = c("AT1G01010.1", "AT1TE00010"))
+#' fd <- prepFeatureData(Tx)
+#' fd <- subsetTxData(fd, !grepl("TE", names(fd$feat)))
+#' names(fd$featRC)
+#'
+#' @author Benjamin Jean-Marie Tremblay, \email{benjamin.tremblay@tsl.ac.uk}
+#' @export
+subsetTxData <- function(featData, keep) {
+  Feat <- featData$feat
+  if (is.logical(keep)) {
+    if (length(keep) != length(Feat))
+      stop("a logical 'keep' must have one value per element of featData$feat")
+    keep <- names(Feat)[!is.na(keep) & keep]
+  } else if (!is.character(keep)) {
+    stop("'keep' must be a character vector of names or a logical vector")
+  }
+  for (k in c("feat", "featTSS", "featRC", "featRCTSS")) {
+    x <- featData[[k]]
+    if (is.null(names(x))) stop("featData$", k, " has no names")
+    featData[[k]] <- x[names(x) %in% keep]
+  }
+  if (!is.null(featData$featAnn))
+    featData$featAnn <- featData$featAnn[rownames(featData$featAnn) %in% keep, ,
+      drop = FALSE]
+  featData
+}
+
 #' Prepare reference data from a `GRanges` of features for TSS annotation.
 #'
 #' The generic counterpart to [prepTxData()], meant for features that do not
@@ -65,7 +114,8 @@ prepTxData <- function(TxDb, seqnames = NULL, geneNameCol = "tx_name",
 #' @param defaultType Single string used as the `FeatureType` for every
 #'   feature (e.g. `"transposable_element"`).
 #'
-#' @return A list with the same shape as [prepTxData()], with `featAnn = NULL`.
+#' @return A list with the same shape as [prepTxData()], with `featAnn = NULL`;
+#'   the four `GRanges` share the same order and names.
 #'
 #' @author Benjamin Jean-Marie Tremblay, \email{benjamin.tremblay@tsl.ac.uk}
 #' @export
@@ -77,7 +127,7 @@ prepFeatureData <- function(features, nameCol = "name",
 
   Feat <- features
   FeatTSS <- promoters(Feat, upstream = 0, downstream = 1)
-  FeatRC <- swapStrand(Feat)
+  FeatRC <- invertStrand(Feat)
   FeatRCTSS <- promoters(FeatRC, upstream = 0, downstream = 1)
 
   names(Feat) <- mcols(Feat)[[nameCol]]

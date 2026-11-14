@@ -23,7 +23,9 @@ holds the canonical transcript identifier.}
 \value{
 A named list with elements \code{feat}, \code{featTSS}, \code{featRC}, \code{featRCTSS},
 \code{featAnn} (a \code{data.frame} indexed by transcript ID), \code{nameCol}, \code{typeCol},
-and \code{defaultType} (\code{NA_character_}).
+and \code{defaultType} (\code{NA_character_}). The four \code{GRanges} share the same
+order and names, so they can be subset together; \code{\link[=subsetTxData]{subsetTxData()}} does
+this by name.
 }
 \description{
 Pulls the transcripts and their TSS positions out of a TxDb (along with the

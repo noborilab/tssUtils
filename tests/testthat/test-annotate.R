@@ -89,3 +89,41 @@ test_that("annotateTSS dispatches over multiple named featureSets", {
   expect_equal(anno["teSense", "FeatureType"], "transposable_element")
   expect_equal(anno["teSense", "TSSTypeCoding"], "teTSS")
 })
+
+test_that("prepTxData keeps the four GRanges aligned", {
+  skip_if_not_installed("txdbmaker")
+  gtf <- tempfile(fileext = ".gtf")
+  writeLines(c(
+    '1\tt\texon\t5000\t6000\t.\t+\t.\tgene_id "g1"; transcript_id "g1.1";',
+    '1\tt\texon\t100\t900\t.\t-\t.\tgene_id "g2"; transcript_id "g2.1";',
+    '1\tt\texon\t3000\t4000\t.\t+\t.\tgene_id "g3"; transcript_id "g3.1";',
+    '2\tt\texon\t10\t500\t.\t-\t.\tgene_id "g4"; transcript_id "g4.1";'), gtf)
+  txdb <- suppressWarnings(suppressMessages(
+    txdbmaker::makeTxDbFromGFF(gtf, format = "gtf")))
+  td <- prepTxData(txdb)
+  for (k in c("featTSS", "featRC", "featRCTSS"))
+    expect_identical(names(td[[k]]), names(td$feat))
+  expect_identical(as.character(strand(td$featRC)),
+    ifelse(as.character(strand(td$feat)) == "+", "-", "+"))
+  expect_identical(start(td$featRC), start(td$feat))
+})
+
+test_that("prepFeatureData keeps the four GRanges aligned", {
+  feat <- GRanges(c("1", "1", "2"), IRanges(c(900, 100, 50), width = 20),
+    strand = c("-", "+", "+"), name = c("a", "b", "c"))
+  fd <- prepFeatureData(feat)
+  for (k in c("featTSS", "featRC", "featRCTSS"))
+    expect_identical(names(fd[[k]]), c("a", "b", "c"))
+})
+
+test_that("subsetTxData subsets every element by name", {
+  td <- mkTxData()   # fixture built with swapStrand(), so featRC is sorted
+  keep <- c("tx1.1", "tx3.1", "tx5.1")
+  out <- subsetTxData(td, names(td$feat) %in% keep)
+  for (k in c("feat", "featTSS", "featRC", "featRCTSS"))
+    expect_setequal(names(out[[k]]), keep)
+  expect_setequal(rownames(out$featAnn), keep)
+  expect_identical(subsetTxData(td, keep)$featRC, out$featRC)
+  expect_error(subsetTxData(td, c(TRUE, FALSE)), "one value per element")
+  expect_error(subsetTxData(td, 1:2), "character vector")
+})

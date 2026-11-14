@@ -1,6 +1,6 @@
 Package: tssUtils
 Title: Utilities for working with TSS sequencing data
-Version: 0.2.0
+Version: 0.2.1
 Authors@R:
     person(c("Benjamin", "Jean-Marie"), "Tremblay",
            email = "benjamin.tremblay@tsl.ac.uk", role = c("aut", "cre"),
