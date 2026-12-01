@@ -551,7 +551,7 @@ shapeMotifActivity <- function(deltaShape, motifMatrix, covariates = NULL,
   m <- matrix(0, nrow = length(win), ncol = W)
   if (!length(win) || !length(sig)) return(m)
   sm <- tryCatch(
-    suppressWarnings(ScoreMatrix(sig, win, strand.aware = TRUE, weight.col = scoreCol)),
+    suppressWarnings(genomation::ScoreMatrix(sig, win, strand.aware = TRUE, weight.col = scoreCol)),
     error = function(e) NULL)
   if (is.null(sm)) return(m)
   d <- sm@.Data
@@ -589,6 +589,7 @@ shapeMotifActivity <- function(deltaShape, motifMatrix, covariates = NULL,
 #' @keywords internal
 #' @noRd
 .conditionMatrices <- function(signalList, win, scoreCol, W, combineSamples) {
+  .requireGenomation()
   nWin <- length(win)
   posIdx <- which(as.character(strand(win)) == "+")
   negIdx <- which(as.character(strand(win)) == "-")

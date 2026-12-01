@@ -8,7 +8,6 @@
 #' @aliases tssUtils-pkg
 #'
 #' @importFrom GenomeInfoDb seqlevels `seqlevels<-`
-#' @importFrom genomation ScoreMatrix
 #' @importFrom matrixStats rowMins rowMaxs rowMedians
 #' @importFrom methods is
 #' @importFrom rtracklayer import

@@ -201,6 +201,7 @@ mkAnchorSignal <- function(bump = FALSE, seqlen = 5000) {
 }
 
 test_that("motifAnchoredDelta recovers a bump at the right distance and mirrors strand", {
+  skip_if_not_installed("genomation")
   A <- list(s1 = mkAnchorSignal(FALSE))
   B <- list(s1 = mkAnchorSignal(TRUE))
   motif <- GRanges("1", IRanges(c(1000, 2000), width = 6), strand = c("+", "-"),
@@ -217,6 +218,7 @@ test_that("motifAnchoredDelta recovers a bump at the right distance and mirrors 
 })
 
 test_that("motifAnchoredDelta supports CI modes and controls", {
+  skip_if_not_installed("genomation")
   A <- list(s1 = mkAnchorSignal(FALSE))
   B <- list(s1 = mkAnchorSignal(TRUE))
   motif <- GRanges("1", IRanges(c(1000, 2000), width = 6), strand = c("+", "-"),
@@ -233,6 +235,7 @@ test_that("motifAnchoredDelta supports CI modes and controls", {
 })
 
 test_that("motifAnchoredDelta warns on unequal sample counts with sum", {
+  skip_if_not_installed("genomation")
   A <- list(s1 = mkAnchorSignal(FALSE), s2 = mkAnchorSignal(FALSE))
   B <- list(s1 = mkAnchorSignal(FALSE))   # different sample count, same biology
   motif <- GRanges("1", IRanges(1000, width = 6), strand = "+")

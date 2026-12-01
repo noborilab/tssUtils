@@ -59,7 +59,8 @@ readWindowsUnstranded <- function(signal, windows, scoreCol = "score",
   trimSignal = c(0, 1), keepTopPctile = 0, rowNorm = FALSE, windowAverage = TRUE,
   signalFactor = 1, ...) {
 
-  sig <- ScoreMatrix(signal, windows, strand.aware = TRUE, weight.col = scoreCol, ...)
+  .requireGenomation()
+  sig <- genomation::ScoreMatrix(signal, windows, strand.aware = TRUE, weight.col = scoreCol, ...)
 
   sig <- sig@.Data
 
@@ -138,6 +139,7 @@ readWindowsStranded <- function(signal, windows, scoreCol = "score",
   trimSignal = c(0, 1), keepTopPctile = 0, rowNorm = FALSE, windowAverage = TRUE,
   mergeSignalMatrix = TRUE, signalFactor = c(1, 1), negStrandValues = FALSE, ...) {
 
+  .requireGenomation()
   windows$order <- seq_along(windows)
 
   pos_win <- windows[as.character(strand(windows)) == "+"]
@@ -156,15 +158,15 @@ readWindowsStranded <- function(signal, windows, scoreCol = "score",
     stop("Couldn't find any windows on +/- strands")
 
   if (length(pos_win)) {
-    pos_pos <- ScoreMatrix(pos_sig, pos_win, strand.aware = TRUE, weight.col = scoreCol, ...)
-    neg_pos <- ScoreMatrix(neg_sig, pos_win, strand.aware = TRUE, weight.col = scoreCol, ...)
+    pos_pos <- genomation::ScoreMatrix(pos_sig, pos_win, strand.aware = TRUE, weight.col = scoreCol, ...)
+    neg_pos <- genomation::ScoreMatrix(neg_sig, pos_win, strand.aware = TRUE, weight.col = scoreCol, ...)
   } else {
     pos_pos <- matrix(nrow = 0, ncol = width(windows)[1])
     neg_pos <- matrix(nrow = 0, ncol = width(windows)[1])
   }
   if (length(neg_win)) {
-    pos_neg <- ScoreMatrix(pos_sig, neg_win, strand.aware = TRUE, weight.col = scoreCol, ...)
-    neg_neg <- ScoreMatrix(neg_sig, neg_win, strand.aware = TRUE, weight.col = scoreCol, ...)
+    pos_neg <- genomation::ScoreMatrix(pos_sig, neg_win, strand.aware = TRUE, weight.col = scoreCol, ...)
+    neg_neg <- genomation::ScoreMatrix(neg_sig, neg_win, strand.aware = TRUE, weight.col = scoreCol, ...)
   } else {
     pos_neg <- matrix(nrow = 0, ncol = width(windows)[1])
     neg_neg <- matrix(nrow = 0, ncol = width(windows)[1])

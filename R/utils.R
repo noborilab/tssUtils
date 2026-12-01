@@ -31,3 +31,12 @@ calcPctiles <- function(rangeStart, rangeEnd, targetPos, targetScores, pctiles) 
   sapply(pctiles, function(y) (rangeStart - 1) + which(x >= y)[1])
 }
 
+
+# genomation (Suggests) provides ScoreMatrix for the window readers and the
+# motif-anchored profiles; nothing else in the package needs it.
+.requireGenomation <- function() {
+  if (!requireNamespace("genomation", quietly = TRUE)) {
+    stop("this function needs the genomation package; install it with ",
+      "BiocManager::install(\"genomation\")", call. = FALSE)
+  }
+}
