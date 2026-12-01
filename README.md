@@ -71,11 +71,11 @@ vignette("annotation", package = "tssUtils")
 | Signal I/O | `readSignal`, `readWindowsUnstranded`, `readWindowsStranded` |
 | Misc | `swapStrand`, `calcPctiles` |
 
-## License
-
-GPL (>= 3)
-
 ## AI disclosure
 
 AI coding assistants were used in the making of this package, including its code, tests and
 documentation.
+
+## License
+
+GPL (>= 3)
