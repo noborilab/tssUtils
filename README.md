@@ -74,3 +74,8 @@ vignette("annotation", package = "tssUtils")
 ## License
 
 GPL (>= 3)
+
+## AI disclosure
+
+AI coding assistants were used in the making of this package, including its code, tests and
+documentation.
